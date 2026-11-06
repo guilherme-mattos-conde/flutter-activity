@@ -5,8 +5,49 @@ void main() {
   runApp(const MeuApp());
 }
 
-class MeuApp extends StatelessWidget {
+class MeuApp extends StatefulWidget {
   const MeuApp({super.key});
+
+  @override
+  State<MeuApp> createState() => _MeuAppState();
+}
+
+class _MeuAppState extends State<MeuApp> {
+  final receita = TextEditingController();
+  String? mensagemErro;
+  String? receitaPesquisada;
+
+  void validarPesquisa(String valor) {
+    setState(() {
+      if (valor.trim().isEmpty) {
+        mensagemErro = "Digite o nome de uma receita para pesquisar.";
+      } else {
+        mensagemErro = null;
+      }
+    });
+  }
+
+  void buscarReceitas() {
+    validarPesquisa(receita.text);
+
+    if (mensagemErro != null) return;
+
+    final texto = receita.text.trim();
+
+    setState(() {
+      receitaPesquisada = texto;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Pesquisando por: $texto")),
+    );
+  }
+
+  @override
+  void dispose() {
+    receita.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,11 +90,14 @@ class MeuApp extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                const TextField(
+                TextField(
+                  controller: receita,
                   decoration: InputDecoration(
+                    labelText: 'Nome da receita',
                     hintText: 'Buscar pelo nome',
-                    prefixIcon: Icon(Icons.search),
-                    border: OutlineInputBorder(),
+                    errorText: mensagemErro,
+                    prefixIcon: const Icon(Icons.search),
+                    border: const OutlineInputBorder(),
                     filled: true,
                     fillColor: Colors.white,
                   ),
@@ -64,15 +108,24 @@ class MeuApp extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: buscarReceitas,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                      const Color(0xFF245745),
+                      backgroundColor: const Color(0xFF245745),
                       foregroundColor: Colors.white,
                     ),
                     child: const Text('Buscar receitas'),
                   ),
                 ),
+
+                const SizedBox(height: 15),
+
+                if (receitaPesquisada != null)
+                  Text(
+                    'Você pesquisou por: $receitaPesquisada',
+                    style: const TextStyle(
+                      color: Color(0xFF245745),
+                    ),
+                  ),
 
                 const SizedBox(height: 30),
 
@@ -114,8 +167,7 @@ class MeuApp extends StatelessWidget {
 
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: const [
                             Text(
                               'Classic Margherita Pizza',
