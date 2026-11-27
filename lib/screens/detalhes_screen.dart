@@ -61,17 +61,24 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 180,
-              width: double.infinity,
-              decoration: BoxDecoration(
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Container(
+                height: 180,
+                width: double.infinity,
                 color: const Color(0xFFE8E6D8),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: const Icon(
-                Icons.local_pizza,
-                size: 100,
-                color: Color(0xFF245745),
+                child: Image.network(
+                  receita.imagem,
+                  fit: BoxFit.cover,
+                  // Se a imagem não carregar, mostra um ícone no lugar.
+                  errorBuilder: (context, erro, stackTrace) {
+                    return const Icon(
+                      Icons.restaurant,
+                      size: 80,
+                      color: Color(0xFF245745),
+                    );
+                  },
+                ),
               ),
             ),
 

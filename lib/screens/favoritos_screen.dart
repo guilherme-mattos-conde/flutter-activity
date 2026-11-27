@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../data/receitas.dart';
 import '../models/receita.dart';
 import '../widgets/receita_card.dart';
 
 class FavoritosScreen extends StatelessWidget {
+  final List<Receita> receitas;
   final List<int> favoritos;
   final Function(int) onFavoritar;
   final Function(Receita) onAbrirDetalhes;
@@ -12,6 +12,7 @@ class FavoritosScreen extends StatelessWidget {
 
   const FavoritosScreen({
     super.key,
+    required this.receitas,
     required this.favoritos,
     required this.onFavoritar,
     required this.onAbrirDetalhes,

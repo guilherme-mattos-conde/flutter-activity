@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../data/receitas.dart';
 import '../models/receita.dart';
 import '../widgets/receita_card.dart';
 
 class PesquisaScreen extends StatefulWidget {
+  final List<Receita> receitas;
   final String termoInicial;
   final List<int> favoritos;
   final Function(int) onFavoritar;
@@ -12,6 +12,7 @@ class PesquisaScreen extends StatefulWidget {
 
   const PesquisaScreen({
     super.key,
+    required this.receitas,
     required this.termoInicial,
     required this.favoritos,
     required this.onFavoritar,
@@ -37,7 +38,7 @@ class _PesquisaScreenState extends State<PesquisaScreen> {
   }
 
   List<Receita> get resultados {
-    return receitas.where((receita) {
+    return widget.receitas.where((receita) {
       return receita.nome.toLowerCase().contains(
         termoPesquisado.toLowerCase(),
       );

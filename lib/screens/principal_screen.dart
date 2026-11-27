@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/receitas.dart';
+import '../request.dart';
 import '../models/receita.dart';
 import '../widgets/receita_card.dart';
 import 'pesquisa_screen.dart';
@@ -21,6 +21,33 @@ class _PrincipalScreenState extends State<PrincipalScreen> {
   int paginaAtual = 0;
 
   List<int> favoritos = [];
+
+  List<Receita> receitas = [];
+  bool carregando = true;
+  String? erroApi;
+
+  @override
+  void initState() {
+    super.initState();
+    carregarReceitas();
+  }
+
+  Future<void> carregarReceitas() async {
+    setState(() {
+      carregando = true;
+      erroApi = null;
+    });
+
+    final resposta = await buscarReceitas();
+
+    setState(() {
+      receitas = resposta.receitas
+          .map((item) => Receita.fromJson(item))
+          .toList();
+      erroApi = resposta.erro;
+      carregando = false;
+    });
+  }
 
   void alternarFavorito(int id) {
     setState(() {
@@ -47,7 +74,7 @@ class _PrincipalScreenState extends State<PrincipalScreen> {
     );
   }
 
-  void buscarReceitas() {
+  void abrirPesquisa() {
     if (pesquisa.text.trim().isEmpty) {
       setState(() {
         mensagemErro = 'Digite o nome de uma receita para pesquisar.';
@@ -63,6 +90,7 @@ class _PrincipalScreenState extends State<PrincipalScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => PesquisaScreen(
+          receitas: receitas,
           termoInicial: pesquisa.text.trim(),
           favoritos: favoritos,
           onFavoritar: alternarFavorito,
@@ -91,6 +119,7 @@ class _PrincipalScreenState extends State<PrincipalScreen> {
       body: paginaAtual == 0
           ? explorar()
           : FavoritosScreen(
+        receitas: receitas,
         favoritos: favoritos,
         onFavoritar: alternarFavorito,
         onAbrirDetalhes: abrirDetalhes,
@@ -163,7 +192,7 @@ class _PrincipalScreenState extends State<PrincipalScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: buscarReceitas,
+              onPressed: (carregando || erroApi != null) ? null : abrirPesquisa,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF245745),
                 foregroundColor: Colors.white,
@@ -189,14 +218,49 @@ class _PrincipalScreenState extends State<PrincipalScreen> {
 
           const SizedBox(height: 20),
 
-          ...receitas.map((receita) {
-            return ReceitaCard(
-              receita: receita,
-              favorito: favoritos.contains(receita.id),
-              onAbrir: () => abrirDetalhes(receita),
-              onFavoritar: () => alternarFavorito(receita.id),
-            );
-          }),
+          if (carregando)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (erroApi != null)
+            Center(
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 55,
+                    color: Color(0xFF245745),
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  Text(erroApi!, textAlign: TextAlign.center),
+
+                  const SizedBox(height: 15),
+
+                  ElevatedButton(
+                    onPressed: carregarReceitas,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF245745),
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Tentar novamente'),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...receitas.map((receita) {
+              return ReceitaCard(
+                receita: receita,
+                favorito: favoritos.contains(receita.id),
+                onAbrir: () => abrirDetalhes(receita),
+                onFavoritar: () => alternarFavorito(receita.id),
+              );
+            }),
         ],
       ),
     );

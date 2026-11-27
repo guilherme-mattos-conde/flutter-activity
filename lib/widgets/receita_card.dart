@@ -29,17 +29,24 @@ class ReceitaCard extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: onAbrir,
-            child: Container(
-              width: 75,
-              height: 85,
-              decoration: BoxDecoration(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: 75,
+                height: 85,
                 color: const Color(0xFFE8E6D8),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.local_pizza,
-                size: 48,
-                color: Color(0xFF245745),
+                child: Image.network(
+                  receita.imagem,
+                  fit: BoxFit.cover,
+                  // Se a imagem não carregar, mostra um ícone no lugar.
+                  errorBuilder: (context, erro, stackTrace) {
+                    return const Icon(
+                      Icons.restaurant,
+                      size: 40,
+                      color: Color(0xFF245745),
+                    );
+                  },
+                ),
               ),
             ),
           ),
